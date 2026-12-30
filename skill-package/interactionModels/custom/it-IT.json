@@ -1,0 +1,157 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AskIntent",
+          "samples": [
+            "{query}",
+            "chiedi {query}",
+            "domanda {query}",
+            "dimmi {query}",
+            "spiegami {query}",
+            "raccontami {query}",
+            "che cos'è {query}",
+            "perché {query}",
+            "come funziona {query}",
+            "cosa pensi di {query}"
+          ],
+          "slots": [
+            {
+              "name": "query",
+              "type": "FREE_TEXT"
+            }
+          ]
+        }
+      ],
+      "invocationName": "cerebro",
+      "types": [
+        {
+          "name": "FREE_TEXT",
+          "values": [
+            {
+              "name": {
+                "value": "perché il cielo è blu"
+              }
+            },
+            {
+              "name": {
+                "value": "spiegami la relatività"
+              }
+            },
+            {
+              "name": {
+                "value": "dammi una ricetta veloce"
+              }
+            },
+            {
+              "name": {
+                "value": "come si fa la pasta"
+              }
+            },
+            {
+              "name": {
+                "value": "raccontami una storia"
+              }
+            },
+            {
+              "name": {
+                "value": "chi era Einstein"
+              }
+            },
+            {
+              "name": {
+                "value": "qual è la capitale della Francia"
+              }
+            },
+            {
+              "name": {
+                "value": "aiutami a studiare"
+              }
+            },
+            {
+              "name": {
+                "value": "cosa significa intelligenza artificiale"
+              }
+            },
+            {
+              "name": {
+                "value": "dammi un consiglio"
+              }
+            },
+            {
+              "name": {
+                "value": "traduci buongiorno in inglese"
+              }
+            },
+            {
+              "name": {
+                "value": "quanto fa due più due"
+              }
+            },
+            {
+              "name": {
+                "value": "parlami di Roma"
+              }
+            },
+            {
+              "name": {
+                "value": "come funziona internet"
+              }
+            },
+            {
+              "name": {
+                "value": "che differenza c'è tra sole e luna"
+              }
+            },
+            {
+              "name": {
+                "value": "inventati una battuta"
+              }
+            },
+            {
+              "name": {
+                "value": "riassumi questo concetto"
+              }
+            },
+            {
+              "name": {
+                "value": "dimmi qualcosa di interessante"
+              }
+            },
+            {
+              "name": {
+                "value": "come posso dormire meglio"
+              }
+            },
+            {
+              "name": {
+                "value": "che film mi consigli"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

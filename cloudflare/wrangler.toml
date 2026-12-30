@@ -1,0 +1,8 @@
+name = "cerebro-alexa"
+main = "src/worker.js"
+compatibility_date = "2026-12-30"
+workers_dev = true
+
+[vars]
+ALEXA_SKILL_ID = "INSERISCI_QUI_IL_TUO_SKILL_ID"
+GROQ_MODEL = "openai/gpt-oss-120b"
