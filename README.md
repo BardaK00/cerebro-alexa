@@ -128,12 +128,16 @@ Che giorno è domani?
 Basta
 ```
 
-## Tests
+## Development
+
+The Worker is split into focused modules for Alexa handling, request verification, Groq access, and speech cleanup. Development dependencies are pinned, and GitHub Actions runs lint, tests, and a Wrangler dry-run deploy on every push and pull request.
 
 From the `cloudflare` directory:
 
 ```bash
-node --test
+npm ci
+npm run check
+npm run deploy:dry-run
 ```
 
 ## Security
@@ -286,12 +290,16 @@ Che giorno è domani?
 Basta
 ```
 
-## Test
+## Sviluppo
+
+Il Worker è diviso in moduli separati per gestione Alexa, verifica delle richieste, accesso a Groq e pulizia del parlato. Le dipendenze di sviluppo sono fissate a versioni precise e GitHub Actions esegue lint, test e deploy Wrangler simulato a ogni push e pull request.
 
 Dalla cartella `cloudflare`:
 
 ```bash
-node --test
+npm ci
+npm run check
+npm run deploy:dry-run
 ```
 
 ## Sicurezza
