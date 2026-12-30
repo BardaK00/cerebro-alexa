@@ -1,296 +1,247 @@
-# 🧠 Cerebro for Alexa
+# Cerebro for Alexa
 
-**Give Alexa a free AI brain.**
+Cerebro is a private Italian Alexa skill that answers free-form questions using open-weight models hosted by [Groq](https://groq.com). The backend runs on Cloudflare Workers.
 
-Cerebro is a private Italian Alexa skill that answers free-form questions with open-weight AI models running on [Groq](https://groq.com). It works on Echo devices and on Alexa-enabled devices that support custom skills. It was built and tested on a Fastweb NeXXt modem with Alexa built in.
-
-> **Alexa, apri cerebro**  
-> *“Ciao, Cerebro attivo. Dimmi pure.”*
-
-Then ask anything, in Italian, and say **“basta”** when you are done.
-
-## ✨ Why Cerebro?
-
-- 🆓 **Really free to run** — no credit card required for the setup described here.
-- ⚡ **Fast answers** — Groq's inference infrastructure is built for low latency.
-- 🧠 **Strong open-weight models** — GPT-OSS 120B first, with automatic fallbacks.
-- 🇮🇹 **Italian-first** — Italian interaction model, Italian answers, Italian date and time awareness.
-- ☁️ **No server to keep on** — the backend runs on Cloudflare Workers.
-- 🔐 **Private by design** — your skill, your Cloudflare account, your Groq key.
-- 🗣️ **Voice-friendly output** — markdown and symbols are cleaned before Alexa speaks, so `e^x` is read as “e elevato a x”.
-
-## 💸 How can it be free?
-
-Cerebro does not call a paid AI API. It uses **Groq's free plan**, which provides rate-limited access to hosted open-weight models without requiring a credit card.
-
-The backend tries these free Groq models in order:
-
-| Priority | Model | Role |
-| --- | --- | --- |
-| 1 | `openai/gpt-oss-120b` | Main model, best quality |
-| 2 | `qwen/qwen3.8-27b` | First fallback |
-| 3 | `openai/gpt-oss-20b` | Second fallback |
-
-Each model has its own free rate limits. If the main model is temporarily limited, Cerebro automatically tries the next one. When every free limit is exhausted, Cerebro simply stops answering until the allowance resets — **it does not silently switch to a paid plan**.
-
-Free-plan limits can change over time. Check your exact limits in the [Groq Console](https://console.groq.com/settings/limits).
-
-## 🏗️ How it works
-
-```text
-You speak
-   │
-   ▼
-Alexa device / Fastweb NeXXt
-   │  Alexa skill request
-   ▼
-Cloudflare Worker  ── verifies Alexa signature, certificate, timestamp and Skill ID
-   │
-   ▼
-Groq free API      ── GPT-OSS 120B → Qwen 3.8 27B → GPT-OSS 20B
-   │
-   ▼
-Alexa speaks the answer
-```
-
-The Cloudflare Worker also keeps a short conversation history inside the Alexa session, injects the current Italian date and time into the prompt, limits answer length for voice, and cleans markdown/symbols before returning speech.
-
-## ✅ What you need
-
-- An Alexa device, or a device with Alexa built in that supports skills.
-- A free [Amazon Developer](https://developer.amazon.com/alexa/console/ask) account using **the same Amazon account** linked to your Alexa device.
-- A free [Cloudflare](https://dash.cloudflare.com/sign-up) account.
-- A free [Groq](https://console.groq.com/keys) account and API key.
-- [Node.js](https://nodejs.org) installed on your computer.
-
-No credit card is required for this free setup. Never share your API key: every person must use their own.
-
-## 🚀 Setup
-
-### 1. Create the Alexa skill
-
-1. Open the [Alexa Developer Console](https://developer.amazon.com/alexa/console/ask).
-2. Create a skill named **cerebro**.
-3. Choose **Italian (IT)** as the language.
-4. Choose the **Custom** model.
-5. Choose **Provision your own** hosting.
-6. Start from an empty template.
-7. Copy the **Skill ID** shown by the console.
-8. Open **Interaction Model → JSON Editor**.
-9. Paste the contents of `skill-package/interactionModels/custom/it-IT.json`.
-10. Save and click **Build Model**.
-
-The invocation name is:
+It works on Echo devices and other Alexa-enabled devices that support custom skills. It was built and tested on a Fastweb NeXXt modem with Alexa built in.
 
 ```text
 Alexa, apri cerebro
 ```
 
-### 2. Configure and deploy Cloudflare
+After Cerebro opens, ask a question in Italian. Say `basta` to end the session.
 
-Open a terminal in the `cloudflare` folder.
+## How it works
 
-Edit `wrangler.toml` and replace the placeholder with your Skill ID:
+```text
+Alexa device
+    |
+    v
+Cloudflare Worker
+    |  verifies the Alexa signature, certificate, timestamp, and Skill ID
+    v
+Groq API
+    |
+    v
+Alexa speaks the answer
+```
+
+The Worker keeps a short conversation history in the Alexa session, adds the current Italian date and time to the prompt, limits answers for voice output, and removes markdown and symbols that Alexa would read poorly. For example, `e^x` becomes “e elevato a x”.
+
+## Cost
+
+Cerebro uses Groq's free plan. No credit card is required for the setup described here.
+
+Models are tried in this order:
+
+1. `openai/gpt-oss-120b`
+2. `qwen/qwen3.8-27b`
+3. `openai/gpt-oss-20b`
+
+Each model has separate free rate limits. If one model is limited, the Worker tries the next. If all free limits are exhausted, Cerebro stops answering until the allowance resets. It does not switch to a paid plan.
+
+Groq can change its free-plan limits. Current limits for your account are shown in the [Groq Console](https://console.groq.com/settings/limits).
+
+## Requirements
+
+- An Alexa device that supports custom skills
+- A free [Amazon Developer](https://developer.amazon.com/alexa/console/ask) account using the same Amazon account as the Alexa device
+- A free [Cloudflare](https://dash.cloudflare.com/sign-up) account
+- A free [Groq](https://console.groq.com/keys) account and API key
+- [Node.js](https://nodejs.org)
+
+Each installation uses its owner's Amazon, Cloudflare, and Groq accounts. Do not share API keys.
+
+## Setup
+
+### 1. Create the Alexa skill
+
+1. Open the [Alexa Developer Console](https://developer.amazon.com/alexa/console/ask).
+2. Create a skill named `cerebro`.
+3. Select **Italian (IT)**.
+4. Select the **Custom** model.
+5. Select **Provision your own** hosting.
+6. Start from an empty template.
+7. Copy the **Skill ID**.
+8. Open **Interaction Model > JSON Editor**.
+9. Paste the contents of `skill-package/interactionModels/custom/it-IT.json`.
+10. Save and build the model.
+
+### 2. Deploy the Cloudflare Worker
+
+Open a terminal in the `cloudflare` directory.
+
+Edit `wrangler.toml` and replace the placeholder Skill ID:
 
 ```toml
 ALEXA_SKILL_ID = "amzn1.ask.skill.your-skill-id"
 ```
 
-Then log in and deploy:
+Log in to Cloudflare and deploy:
 
 ```bash
 npx wrangler login
 npx wrangler deploy
 ```
 
-On the first deploy, Cloudflare may ask you to register a `workers.dev` subdomain. Choose an available name.
+On the first deploy, Cloudflare may ask you to register a `workers.dev` subdomain.
 
-Write down the deployed URL, for example:
+Note the deployed URL, for example:
 
 ```text
 https://cerebro-alexa.yourname.workers.dev
 ```
 
-### 3. Add your free Groq key
+### 3. Add the Groq API key
 
-Create a free key in the [Groq Console](https://console.groq.com/keys).
-
-From the `cloudflare` folder, store it as a Cloudflare secret:
+Create a key in the [Groq Console](https://console.groq.com/keys), then store it as a Cloudflare secret:
 
 ```bash
 npx wrangler secret put GROQ_API_KEY
 ```
 
-Paste the key only when the terminal asks for it. Do not put it in a file, commit it to Git, or send it in chat.
+Paste the key only when prompted. Do not add it to a file or commit it to Git.
 
-### 4. Connect Alexa to the backend
+### 4. Connect the skill to the Worker
 
 In the Alexa Developer Console:
 
-1. Open the **cerebro** skill.
+1. Open the `cerebro` skill.
 2. Go to **Endpoint**.
-3. Choose **HTTPS**.
-4. Enter your Cloudflare URL with `/alexa` at the end:
+3. Select **HTTPS**.
+4. Enter the Worker URL followed by `/alexa`:
 
 ```text
 https://cerebro-alexa.yourname.workers.dev/alexa
 ```
 
-5. For the certificate type, choose **My development endpoint is a sub-domain of a domain that has a wildcard certificate from a certificate authority**.
+5. For the certificate type, select **My development endpoint is a sub-domain of a domain that has a wildcard certificate from a certificate authority**.
 6. Save.
-7. Go to **Test**, enable testing for the development skill, and make sure the skill is enabled on the same Amazon account as your device.
+7. Go to **Test**, enable testing for the development skill, and confirm that the skill is enabled on the Amazon account linked to the device.
 
-### 5. Talk to Cerebro
+### 5. Test it
 
-Say:
+```text
+Alexa, apri cerebro
+Perché il cielo è blu?
+Quanto vale l'integrale di e alla x in dx?
+Che giorno è domani?
+Basta
+```
 
-> **Alexa, apri cerebro**
+## Tests
 
-Then ask a free-form question, for example:
-
-> Perché il cielo è blu?
-
-> Quanto vale l'integrale di e alla x in dx?
-
-> Che giorno è domani?
-
-Say **“basta”** to close the session.
-
-## 🧪 Local tests
-
-From the `cloudflare` folder:
+From the `cloudflare` directory:
 
 ```bash
 node --test
 ```
 
-## 🔐 Security notes
+## Security
 
 - The Worker verifies the Alexa request signature, certificate chain, timestamp, and Skill ID.
-- The Groq API key stays in Cloudflare secrets.
+- The Groq API key is stored as a Cloudflare secret.
 - This repository contains no personal Skill ID, endpoint, or API key.
-- This is a private development skill, not a published Alexa store skill.
-- Anyone who installs Cerebro uses their own Amazon, Cloudflare, and Groq accounts.
+- Cerebro is a private development skill, not a published Alexa store skill.
 
-## ⚠️ Limitations
+## Limitations
 
-- Answers depend on Groq's free-plan availability and rate limits.
-- The model has no live web browsing; for current events it may not know the latest information.
-- Alexa custom skills require the wake phrase and invocation name: “Alexa, apri cerebro”.
+- Availability depends on Groq's free-plan rate limits.
+- The model cannot browse the web, so recent information may be missing or outdated.
+- Alexa requires the invocation phrase: `Alexa, apri cerebro`.
 - Cerebro is an independent project and is not affiliated with Amazon, Alexa, Groq, OpenAI, or Fastweb.
 
-## 📄 License
+## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
 ---
 
-# 🇮🇹 Cerebro per Alexa
+# Cerebro per Alexa
 
-**Dai ad Alexa un cervello AI gratuito.**
+Cerebro è una skill Alexa privata in italiano che risponde a domande libere usando modelli open-weight ospitati da [Groq](https://groq.com). Il backend gira su Cloudflare Workers.
 
-Cerebro è una skill Alexa privata in italiano che risponde a domande libere usando modelli AI open-weight eseguiti su [Groq](https://groq.com). Funziona su dispositivi Echo e su dispositivi con Alexa integrata che supportano le skill personalizzate. È stata creata e provata su un modem Fastweb NeXXt con Alexa integrata.
-
-> **Alexa, apri cerebro**  
-> *“Ciao, Cerebro attivo. Dimmi pure.”*
-
-Poi chiedi quello che vuoi, in italiano, e di' **“basta”** quando hai finito.
-
-## ✨ Perché Cerebro?
-
-- 🆓 **Davvero gratis** — nessuna carta di credito richiesta per la configurazione descritta qui.
-- ⚡ **Risposte veloci** — l'infrastruttura Groq è pensata per bassa latenza.
-- 🧠 **Modelli open-weight potenti** — prima GPT-OSS 120B, con fallback automatici.
-- 🇮🇹 **Pensata in italiano** — modello di interazione italiano, risposte in italiano, consapevolezza di data e ora italiane.
-- ☁️ **Nessun server da tenere acceso** — il backend gira su Cloudflare Workers.
-- 🔐 **Privata per design** — la tua skill, il tuo account Cloudflare, la tua chiave Groq.
-- 🗣️ **Output adatto alla voce** — markdown e simboli vengono puliti prima che Alexa parli, così `e^x` viene letto “e elevato a x”.
-
-## 💸 Come fa a essere gratis?
-
-Cerebro non chiama un'API AI a pagamento. Usa il **piano gratuito di Groq**, che offre accesso con limiti di frequenza a modelli open-weight ospitati, senza richiedere una carta di credito.
-
-Il backend prova questi modelli gratuiti Groq in sequenza:
-
-| Priorità | Modello | Ruolo |
-| --- | --- | --- |
-| 1 | `openai/gpt-oss-120b` | Modello principale, qualità migliore |
-| 2 | `qwen/qwen3.8-27b` | Primo fallback |
-| 3 | `openai/gpt-oss-20b` | Secondo fallback |
-
-Ogni modello ha i propri limiti gratuiti. Se il modello principale è temporaneamente limitato, Cerebro prova automaticamente il successivo. Quando tutti i limiti gratuiti sono esauriti, Cerebro smette semplicemente di rispondere finché la quota non si ripristina — **non passa in silenzio a un piano a pagamento**.
-
-I limiti del piano gratuito possono cambiare nel tempo. Controlla i tuoi limiti esatti nella [Console Groq](https://console.groq.com/settings/limits).
-
-## 🏗️ Come funziona
-
-```text
-Tu parli
-   │
-   ▼
-Dispositivo Alexa / Fastweb NeXXt
-   │  richiesta skill Alexa
-   ▼
-Cloudflare Worker  ── verifica firma Alexa, certificato, timestamp e Skill ID
-   │
-   ▼
-API gratuita Groq  ── GPT-OSS 120B → Qwen 3.8 27B → GPT-OSS 20B
-   │
-   ▼
-Alexa pronuncia la risposta
-```
-
-Il Worker Cloudflare mantiene anche una breve cronologia della conversazione nella sessione Alexa, inserisce data e ora italiane correnti nel prompt, limita la lunghezza delle risposte per la voce e pulisce markdown e simboli prima di restituire il parlato.
-
-## ✅ Cosa serve
-
-- Un dispositivo Alexa, o un dispositivo con Alexa integrata che supporta le skill.
-- Un account gratuito [Amazon Developer](https://developer.amazon.com/alexa/console/ask) con **lo stesso account Amazon** collegato al dispositivo Alexa.
-- Un account gratuito [Cloudflare](https://dash.cloudflare.com/sign-up).
-- Un account gratuito [Groq](https://console.groq.com/keys) e una API key.
-- [Node.js](https://nodejs.org) installato sul computer.
-
-Per questa configurazione gratuita non serve carta di credito. Non condividere mai la tua API key: ogni persona deve usare la propria.
-
-## 🚀 Installazione
-
-### 1. Crea la skill Alexa
-
-1. Apri la [Console Alexa Developer](https://developer.amazon.com/alexa/console/ask).
-2. Crea una skill chiamata **cerebro**.
-3. Scegli **Italiano (IT)** come lingua.
-4. Scegli il modello **Custom**.
-5. Scegli hosting **Provision your own**.
-6. Parti da un template vuoto.
-7. Copia lo **Skill ID** mostrato dalla console.
-8. Apri **Interaction Model → JSON Editor**.
-9. Incolla il contenuto di `skill-package/interactionModels/custom/it-IT.json`.
-10. Salva e premi **Build Model**.
-
-Il nome di invocazione è:
+Funziona su dispositivi Echo e su altri dispositivi con Alexa integrata che supportano le skill personalizzate. È stata creata e provata su un modem Fastweb NeXXt con Alexa integrata.
 
 ```text
 Alexa, apri cerebro
 ```
 
-### 2. Configura e pubblica Cloudflare
+Dopo l'apertura, fai una domanda in italiano. Di' `basta` per chiudere la sessione.
+
+## Come funziona
+
+```text
+Dispositivo Alexa
+    |
+    v
+Cloudflare Worker
+    |  verifica firma Alexa, certificato, timestamp e Skill ID
+    v
+API Groq
+    |
+    v
+Alexa pronuncia la risposta
+```
+
+Il Worker mantiene una breve cronologia della conversazione nella sessione Alexa, aggiunge data e ora italiane correnti al prompt, limita le risposte per l'ascolto vocale e rimuove markdown e simboli che Alexa leggerebbe male. Per esempio, `e^x` diventa “e elevato a x”.
+
+## Costi
+
+Cerebro usa il piano gratuito di Groq. Per la configurazione descritta qui non serve una carta di credito.
+
+I modelli vengono provati in questo ordine:
+
+1. `openai/gpt-oss-120b`
+2. `qwen/qwen3.8-27b`
+3. `openai/gpt-oss-20b`
+
+Ogni modello ha limiti gratuiti separati. Se un modello raggiunge il limite, il Worker prova il successivo. Se tutti i limiti gratuiti sono esauriti, Cerebro smette di rispondere finché la quota non si ripristina. Non passa a un piano a pagamento.
+
+Groq può modificare i limiti del piano gratuito. I limiti correnti del tuo account sono visibili nella [Console Groq](https://console.groq.com/settings/limits).
+
+## Requisiti
+
+- Un dispositivo Alexa che supporta le skill personalizzate
+- Un account gratuito [Amazon Developer](https://developer.amazon.com/alexa/console/ask) con lo stesso account Amazon collegato al dispositivo Alexa
+- Un account gratuito [Cloudflare](https://dash.cloudflare.com/sign-up)
+- Un account gratuito [Groq](https://console.groq.com/keys) e una API key
+- [Node.js](https://nodejs.org)
+
+Ogni installazione usa gli account Amazon, Cloudflare e Groq del proprietario. Non condividere le API key.
+
+## Installazione
+
+### 1. Crea la skill Alexa
+
+1. Apri la [Console Alexa Developer](https://developer.amazon.com/alexa/console/ask).
+2. Crea una skill chiamata `cerebro`.
+3. Seleziona **Italiano (IT)**.
+4. Seleziona il modello **Custom**.
+5. Seleziona hosting **Provision your own**.
+6. Parti da un template vuoto.
+7. Copia lo **Skill ID**.
+8. Apri **Interaction Model > JSON Editor**.
+9. Incolla il contenuto di `skill-package/interactionModels/custom/it-IT.json`.
+10. Salva e compila il modello.
+
+### 2. Pubblica il Worker Cloudflare
 
 Apri un terminale nella cartella `cloudflare`.
 
-Modifica `wrangler.toml` e sostituisci il segnaposto con il tuo Skill ID:
+Modifica `wrangler.toml` e sostituisci lo Skill ID segnaposto:
 
 ```toml
 ALEXA_SKILL_ID = "amzn1.ask.skill.il-tuo-skill-id"
 ```
 
-Poi accedi e pubblica:
+Accedi a Cloudflare e pubblica:
 
 ```bash
 npx wrangler login
 npx wrangler deploy
 ```
 
-Al primo deploy, Cloudflare potrebbe chiederti di registrare un sottodominio `workers.dev`. Scegli un nome disponibile.
+Al primo deploy, Cloudflare potrebbe chiederti di registrare un sottodominio `workers.dev`.
 
 Annota l'URL pubblicato, per esempio:
 
@@ -298,52 +249,44 @@ Annota l'URL pubblicato, per esempio:
 https://cerebro-alexa.tuonome.workers.dev
 ```
 
-### 3. Inserisci la chiave Groq gratuita
+### 3. Inserisci la API key Groq
 
-Crea una chiave gratuita nella [Console Groq](https://console.groq.com/keys).
-
-Dalla cartella `cloudflare`, salvala come secret Cloudflare:
+Crea una chiave nella [Console Groq](https://console.groq.com/keys), poi salvala come secret Cloudflare:
 
 ```bash
 npx wrangler secret put GROQ_API_KEY
 ```
 
-Incolla la chiave solo quando il terminale la chiede. Non metterla in un file, non committarla su Git e non mandarla in chat.
+Incolla la chiave solo quando viene richiesta. Non inserirla in un file e non committarla su Git.
 
-### 4. Collega Alexa al backend
+### 4. Collega la skill al Worker
 
 Nella Console Alexa Developer:
 
-1. Apri la skill **cerebro**.
+1. Apri la skill `cerebro`.
 2. Vai su **Endpoint**.
-3. Scegli **HTTPS**.
-4. Inserisci il tuo URL Cloudflare con `/alexa` alla fine:
+3. Seleziona **HTTPS**.
+4. Inserisci l'URL del Worker seguito da `/alexa`:
 
 ```text
 https://cerebro-alexa.tuonome.workers.dev/alexa
 ```
 
-5. Come tipo di certificato scegli **My development endpoint is a sub-domain of a domain that has a wildcard certificate from a certificate authority**.
+5. Come tipo di certificato seleziona **My development endpoint is a sub-domain of a domain that has a wildcard certificate from a certificate authority**.
 6. Salva.
-7. Vai su **Test**, attiva il test per la skill in sviluppo e assicurati che la skill sia abilitata sullo stesso account Amazon del dispositivo.
+7. Vai su **Test**, attiva il test per la skill in sviluppo e verifica che la skill sia abilitata sull'account Amazon collegato al dispositivo.
 
-### 5. Parla con Cerebro
+### 5. Provala
 
-Di':
+```text
+Alexa, apri cerebro
+Perché il cielo è blu?
+Quanto vale l'integrale di e alla x in dx?
+Che giorno è domani?
+Basta
+```
 
-> **Alexa, apri cerebro**
-
-Poi fai una domanda libera, per esempio:
-
-> Perché il cielo è blu?
-
-> Quanto vale l'integrale di e alla x in dx?
-
-> Che giorno è domani?
-
-Di' **“basta”** per chiudere la sessione.
-
-## 🧪 Test locali
+## Test
 
 Dalla cartella `cloudflare`:
 
@@ -351,21 +294,20 @@ Dalla cartella `cloudflare`:
 node --test
 ```
 
-## 🔐 Note di sicurezza
+## Sicurezza
 
 - Il Worker verifica firma della richiesta Alexa, catena del certificato, timestamp e Skill ID.
-- La API key Groq resta nei secret Cloudflare.
+- La API key Groq è salvata come secret Cloudflare.
 - Questo repository non contiene Skill ID personali, endpoint personali o API key.
-- È una skill privata di sviluppo, non una skill pubblicata nello store Alexa.
-- Chi installa Cerebro usa i propri account Amazon, Cloudflare e Groq.
+- Cerebro è una skill privata di sviluppo, non una skill pubblicata nello store Alexa.
 
-## ⚠️ Limiti
+## Limiti
 
-- Le risposte dipendono da disponibilità e limiti del piano gratuito Groq.
-- Il modello non naviga sul web in tempo reale; per eventi recenti potrebbe non conoscere le ultime informazioni.
-- Le skill personalizzate Alexa richiedono frase di attivazione e nome di invocazione: “Alexa, apri cerebro”.
+- La disponibilità dipende dai limiti del piano gratuito Groq.
+- Il modello non può navigare sul web, quindi informazioni recenti possono mancare o essere obsolete.
+- Alexa richiede la frase di invocazione: `Alexa, apri cerebro`.
 - Cerebro è un progetto indipendente e non è affiliato ad Amazon, Alexa, Groq, OpenAI o Fastweb.
 
-## 📄 Licenza
+## Licenza
 
-MIT — vedi [LICENSE](LICENSE).
+MIT. Vedi [LICENSE](LICENSE).
